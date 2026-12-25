@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import logging
 import sys
+import time
 
 from src.config import Settings, load_settings
 from src.evaluator import LLMEvaluator
@@ -157,7 +158,9 @@ def run_pipeline(
     matches: list[MatchedListing] = []
     rejected_llm: list[tuple[Listing, int, str]] = []
 
-    for listing, fr in candidates:
+    for idx, (listing, fr) in enumerate(candidates):
+        if idx > 0:
+            time.sleep(1.5)
         ev = evaluator.evaluate(listing, fr)
         if ev is None:
             # Don't record as seen on transient LLM failure so next run retries it

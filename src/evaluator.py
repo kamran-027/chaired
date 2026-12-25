@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+import time
 from typing import Optional
 
 import httpx
@@ -112,12 +113,23 @@ class LLMEvaluator:
 
         try:
             with httpx.Client(timeout=self.timeout_seconds) as client:
-                resp = client.post(endpoint, headers=headers, json=body)
-                # Some OpenRouter free models don't support response_format=json_object
-                if resp.status_code == 400 and "response_format" in resp.text:
-                    body.pop("response_format", None)
+                resp = None
+                for attempt in range(3):
                     resp = client.post(endpoint, headers=headers, json=body)
-                resp.raise_for_status()
+                    # Some OpenRouter free models don't support response_format=json_object
+                    if resp.status_code == 400 and "response_format" in resp.text:
+                        body.pop("response_format", None)
+                        resp = client.post(endpoint, headers=headers, json=body)
+                    if resp.status_code == 429 and attempt < 2:
+                        retry_after = resp.headers.get("retry-after")
+                        wait_s = float(retry_after) if retry_after and retry_after.replace(".", "", 1).isdigit() else (3.0 * (attempt + 1))
+                        wait_s = min(wait_s, 15.0)
+                        logger.info("LLM rate-limited (429) on %s; retrying in %.1fs...", listing.id, wait_s)
+                        time.sleep(wait_s)
+                        continue
+                    resp.raise_for_status()
+                    break
+                assert resp is not None
                 data = resp.json()
 
             content = data["choices"][0]["message"]["content"]
