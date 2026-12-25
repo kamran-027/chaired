@@ -1,0 +1,9 @@
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
+
+[deploy]
+startCommand = "python -m src.main"
+# Daily at 9:00 AM IST (03:30 UTC)
+cronSchedule = "30 3 * * *"
+restartPolicyType = "NEVER"
