@@ -12,6 +12,7 @@ from src.notifier import TelegramNotifier, format_digest_messages
 from src.sources.base import ListingSource
 from src.sources.olx import OlxSource
 from src.sources.reddit import RedditSource
+from src.sources.web_search import WebSearchSource
 from src.storage import SeenStore
 
 logger = logging.getLogger("chaired")
@@ -27,6 +28,14 @@ def configure_logging(level: str) -> None:
 
 def build_sources(settings: Settings) -> list[ListingSource]:
     sources: list[ListingSource] = []
+    if settings.enable_web_search:
+        sources.append(
+            WebSearchSource(
+                api_key=settings.web_search_api_key,
+                provider=settings.web_search_provider,
+                days=settings.web_search_days,
+            )
+        )
     if settings.enable_reddit:
         sources.append(
             RedditSource(

@@ -8,6 +8,7 @@ from src.evaluator import _extract_json_object
 from src.filters import extract_prices_inr, run_deterministic_filter
 from src.models import EvaluationResult, Listing, MatchedListing
 from src.notifier import format_digest_messages
+from src.sources.web_search import _infer_id_and_source
 from src.storage import SeenStore, normalize_url
 
 
@@ -177,6 +178,20 @@ class NotifierAndEvaluatorTests(unittest.TestCase):
     def test_extract_json_with_fences(self) -> None:
         raw = 'Here is the result:\n```json\n{"include": true, "score": 80}\n```'
         self.assertEqual(_extract_json_object(raw), {"include": True, "score": 80})
+
+    def test_web_search_id_and_source_inference(self) -> None:
+        self.assertEqual(
+            _infer_id_and_source("https://www.reddit.com/r/navimumbai/comments/abc123/selling_chair/"),
+            ("reddit:abc123", "reddit:r/navimumbai"),
+        )
+        self.assertEqual(
+            _infer_id_and_source("https://www.reddit.com/r/MumbaiMarketplace/comments/xyz789/chair/"),
+            ("reddit:xyz789", "reddit:r/MumbaiMarketplace"),
+        )
+        self.assertEqual(
+            _infer_id_and_source("https://www.olx.in/item/office-chair-iid-1799999999"),
+            ("olx:1799999999", "olx"),
+        )
 
 
 if __name__ == "__main__":

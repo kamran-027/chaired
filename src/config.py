@@ -27,9 +27,13 @@ class Settings(BaseSettings):
     min_match_score: int = Field(default=55)
     max_digest_items: int = Field(default=10)
 
-    # Sources
-    enable_reddit: bool = Field(default=True)
-    enable_olx: bool = Field(default=True)
+    # Sources (web_search avoids datacenter 403s on Railway; direct scrapers optional)
+    enable_web_search: bool = Field(default=True)
+    web_search_provider: str = Field(default="tavily")  # tavily | serper
+    web_search_api_key: str = Field(default="")
+    web_search_days: int = Field(default=7)
+    enable_reddit: bool = Field(default=False)
+    enable_olx: bool = Field(default=False)
     reddit_subreddits: str = Field(default="navimumbai,MumbaiMarketplace")
     lookback_hours: int = Field(default=48)
     user_agent: str = Field(
